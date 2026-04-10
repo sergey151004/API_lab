@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Страны мира - Информационная таблица</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .country-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 1000px;
+        }
+
+        .country-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .country-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .country-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .country-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .country-table tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.01);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .flag-img {
+            width: 40px;
+            height: 25px;
+            object-fit: cover;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .country-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-population {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-region {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .country-table {
+                font-size: 12px;
+            }
+        }
+
+        /* Анимация загрузки */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading-text {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Страны мира</h1>
+            <p>Интерактивная таблица с информацией о странах</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">{{ total_countries }}</div>
+                <div class="stat-label">Всего стран</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ displayed_countries }}</div>
+                <div class="stat-label">Отображается</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">7</div>
+                <div class="stat-label">Колонок данных</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            {% if countries %}
+            <table class="country-table">
+                <thead>
+                    <tr>
+                        <th>Флаг</th>
+                        <th>Страна</th>
+                        <th>Столица</th>
+                        <th>Регион</th>
+                        <th>Население</th>
+                        <th>Валюта</th>
+                        <th>Языки</th>
+                        <th>Площадь (км²)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for country in countries %}
+                    <tr>
+                        <td>
+                            {% if country.flag_url %}
+                            <img src="{{ country.flag_url }}"
+                                 alt="Флаг {{ country.name }}"
+                                 class="flag-img"
+                                 loading="lazy">
+                            {% else %}
+                            <span class="badge">🏁</span>
+                            {% endif %}
+                        </td>
+                        <td class="country-name">{{ country.name }}</td>
+                        <td>{{ country.capital }}</td>
+                        <td>
+                            <span class="badge badge-region">{{ country.region }}</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-population">
+                                {{ country.population }} чел.
+                            </span>
+                        </td>
+                        <td>{{ country.currency }}</td>
+                        <td>{{ country.languages }}</td>
+                        <td>{{ country.area }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="loading">
+                <div class="loading-text">🌐 Загрузка данных о странах...</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <p>Данные предоставлены <a href="https://restcountries.com" target="_blank">REST Countries API</a> |
+               Обновлено: {% now "d.m.Y H:i" %}</p>
+        </div>
+    </div>
+
+    <script>
+        // Добавляем небольшую интерактивность
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('.country-table tbody tr');
+
+            rows.forEach(row => {
+                row.addEventListener('click', function() {
+                    const countryName = this.querySelector('.country-name').textContent;
+                    console.log(`Выбрана страна: ${countryName}`);
+                    // Здесь можно добавить переход на детальную страницу
+                    // window.location.href = `/country/${encodeURIComponent(countryName)}/`;
+                });
+
+                // Добавляем курсор pointer для интерактивности
+                row.style.cursor = 'pointer';
+            });
+        });
+    </script>
+</body>
+</html>
